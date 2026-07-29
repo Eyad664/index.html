@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>أتوبيس كومبليت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!--
+  إعلانات المكافأة (Rewarded Ads) عبر H5 Games Ads من جوجل — بديل AdSense/AdMob للألعاب اللي شغالة كصفحة ويب.
+  1) استبدل ca-pub-XXXXXXXXXXXXXXXX برقم حسابك الحقيقي في AdSense.
+  2) data-adbreak-test="on" تعرض إعلانات وهمية للتجربة فقط — لازم تشيلها لما ترفع اللعبة فعليًا.
+  3) الإعلانات مش هتشتغل إلا لو اللعبة مستضافة على دومين متحقق منه ومربوط بحساب AdSense مفعّل — مش هتشتغل وأنت فاتح الملف من جهازك مباشرة.
+-->
+<script async data-adbreak-test="on"
+  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+  crossorigin="anonymous"></script>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  var adBreak = adConfig = function(o){ adsbygoogle.push(o); };
+</script>
+<style>
+  :root{
+    --paper:#F6EFDD;
+    --ink:#1B2A4A;
+    --red:#C1443D;
+    --gold:#C9971E;
+    --line:#B9C2CE;
+    --card:#FFFDF7;
+    --green:#3E7C59;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Cairo',sans-serif;
+    background:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 34px, var(--line) 35px),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    position:relative;
+    padding:18px 18px 18px 34px;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    top:0; right:46px; bottom:0;
+    width:2px;
+    background:var(--red);
+    opacity:.55;
+    z-index:0;
+  }
+  #app{
+    position:relative;
+    z-index:1;
+    max-width:520px;
+    margin:0 auto;
+  }
+  h1.title{
+    font-family:'Rakkas',serif;
+    font-size:2.4rem;
+    text-align:center;
+    color:var(--ink);
+    margin:6px 0 2px;
+    letter-spacing:1px;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--red);
+    font-weight:600;
+    margin-bottom:18px;
+    font-size:.95rem;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:2px 3px 0 rgba(27,42,74,.08);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h2{
+    font-family:'Rakkas',serif;
+    font-size:1.3rem;
+    margin:0 0 12px;
+    color:var(--ink);
+    border-bottom:2px dashed var(--line);
+    padding-bottom:8px;
+  }
+  label{font-weight:600; font-size:.9rem; display:block; margin:10px 0 4px;}
+  input[type=text], input[type=number]{
+    width:100%;
+    font-family:'Cairo',sans-serif;
+    font-size:1rem;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--gold); border-color:var(--gold);}
+  .row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .row input{flex:1;}
+  .icon-btn{
+    background:none; border:none; color:var(--red); font-size:1.2rem;
+    cursor:pointer; padding:6px 10px; line-height:1;
+  }
+  button.btn{
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    padding:12px 18px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    width:100%;
+  }
+  .btn-primary{background:var(--ink); color:var(--paper);}
+  .btn-primary:active{transform:translateY(1px);}
+  .btn-secondary{background:transparent; color:var(--ink); border:1.5px dashed var(--ink); margin-top:8px;}
+  .btn-red{background:var(--red); color:#fff;}
+  .btn-gold{background:var(--gold); color:#2b1e02;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* letter wheel */
+  .wheel-wrap{display:flex; flex-direction:column; align-items:center; margin:10px 0 20px;}
+  .wheel{
+    width:130px; height:130px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas',serif;
+    font-size:3.2rem;
+    box-shadow:0 6px 0 rgba(0,0,0,.15);
+    border:5px solid var(--gold);
+    transition:transform .08s linear;
+  }
+  .wheel.spinning{animation:spin .12s linear infinite;}
+  @keyframes spin{
+    0%{transform:rotateX(0deg) scale(1);}
+    50%{transform:rotateX(180deg) scale(1.03);}
+    100%{transform:rotateX(360deg) scale(1);}
+  }
+  .turn-info{text-align:center; margin-bottom:10px;}
+  .turn-info .who{font-family:'Rakkas',serif; font-size:1.4rem; color:var(--red);}
+  .timer{
+    text-align:center;
+    font-family:'Rakkas',serif;
+    font-size:1.6rem;
+    color:var(--green);
+    margin-bottom:10px;
+  }
+  .timer.low{color:var(--red);}
+  .cat-label{
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .cat-hint{font-size:.75rem; color:#8a93a3; font-weight:400;}
+
+  table{width:100%; border-collapse:collapse; font-size:.88rem;}
+  th,td{padding:6px 4px; text-align:center; border-bottom:1px solid var(--line);}
+  th{color:var(--red); font-size:.8rem;}
+  td.word{text-align:right; font-weight:600;}
+  .badge{
+    display:inline-block; padding:2px 8px; border-radius:20px; font-size:.72rem; font-weight:700;
+  }
+  .badge.ok{background:#e2f1e6; color:var(--green);}
+  .badge.no{background:#fbe5e3; color:var(--red);}
+  .badge.rev{background:#fdf1d6; color:#8a6d00;}
+  .review-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px dashed var(--line);
+  }
+  .review-item .info{font-weight:700;}
+  .review-item .sub{font-size:.75rem; color:#8a93a3; font-weight:400;}
+  .mini-btns button{
+    font-size:.78rem; padding:6px 10px; border-radius:8px; border:none; margin-inline-start:6px; cursor:pointer;
+  }
+  .accept{background:#dff0e3; color:var(--green);}
+  .reject{background:#fbe5e3; color:var(--red);}
+  .accept.active, .reject.active{outline:2px solid currentColor;}
+
+  .score-row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line);}
+  .score-row .name{font-weight:700;}
+  .score-row .pts{font-family:'Rakkas',serif; color:var(--gold); font-size:1.2rem;}
+  .rank1 .name::before{content:"🏆 ";}
+
+  .helpbox{
+    background:#fff9ec; border:1px dashed var(--gold); border-radius:10px;
+    padding:10px 12px; font-size:.82rem; color:#5b4a10; margin-top:10px; line-height:1.7;
+  }
+  .center{text-align:center;}
+  footer.note{font-size:.72rem; color:#8a93a3; text-align:center; margin-top:20px; line-height:1.8;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================== بيانات اللعبة ================== */
+const LETTERS = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+const CATEGORIES = [
+  {key:"human", label:"إنسان"},
+  {key:"animal", label:"حيوان"},
+  {key:"plant", label:"نبات"},
+  {key:"thing", label:"جماد"},
+  {key:"country", label:"بلاد"}
+];
+
+const BANK = {
+  human:{
+    ا:["أحمد","إبراهيم","أمل","أسماء","آدم","إياد","أسامة","إيمان","أنس","أميرة","أنور","إلهام","أيمن","إسماعيل","أحلام","إياس","أروى","أمين"],
+    ب:["بلال","بسام","بشرى","باسل","بدر","بثينة","براء","بيان","بشير","بتول","بندر"],
+    ت:["تامر","تركي","تغريد","توفيق","تهاني","تيسير","تميم"],
+    ث:["ثامر","ثريا","ثابت","ثائر"],
+    ج:["جميل","جمال","جود","جواد","جهاد","جنى","جاسم","جيهان","جبريل"],
+    ح:["حسن","حسين","حمزة","حنان","حازم","حكيم","حياة","حبيب","حاتم","حليمة","حمدان"],
+    خ:["خالد","خديجة","خلود","خليل","خضر","خيرية","خطاب"],
+    د:["داود","دينا","درة","ديمة","درويش","ديانا"],
+    ذ:["ذياب","ذكاء","ذكرى"],
+    ر:["رامي","ريم","رانيا","رشيد","رغد","رند","رضا","ريان","رؤى","روان","راشد","رهف"],
+    ز:["زياد","زينب","زكريا","زهرة","زهير","زين","زهراء","زكي"],
+    س:["سامي","سارة","سلمى","سعيد","سلطان","سلوى","سيف","سناء","سهيل","سامر","سلام","سلمان"],
+    ش:["شادي","شيماء","شريف","شهد","شذى","شهاب","شيرين"],
+    ص:["صالح","صفاء","صلاح","صابر","صهيب","صابرين","صدام"],
+    ض:["ضياء","ضحى","ضرغام"],
+    ط:["طارق","طلال","طه","طلحة","طيف","طاهر"],
+    ظ:["ظافر","ظبية"],
+    ع:["علي","عمر","عائشة","عبدالله","عبدالرحمن","عادل","عزيز","عهود","عبير","عمار","عثمان","عيسى","عبدالعزيز"],
+    غ:["غادة","غيث","غسان","غالب","غزل","غنى"],
+    ف:["فاطمة","فهد","فريد","فيصل","فادي","فداء","فراس","فوزية","فايز"],
+    ق:["قصي","قيس","قتيبة","قمر"],
+    ك:["كريم","كمال","كوثر","كنان","كوكب"],
+    ل:["ليلى","لينا","لؤي","لبنى","لمى","لطيفة"],
+    م:["محمد","مريم","منى","مازن","مصطفى","ميساء","مهند","منال","مالك","ميلاد","معاذ","ميرا"],
+    ن:["ناصر","نور","نادية","نبيل","نجلاء","نضال","نجوى","نبراس","نايف"],
+    ه:["هند","هشام","هالة","هاني","هبة","هادي","هدى"],
+    و:["وليد","وفاء","وسام","وائل","ورد","وجدان"],
+    ي:["يوسف","ياسر","ياسمين","يزن","يارا","يحيى","يمنى"]
+  },
+  animal:{
+    ا:["أسد","أرنب","إوزة","أخطبوط","أفعى","إبل","أيل"],
+    ب:["بطة","ببغاء","بقرة","بغل","بوم","بعوضة"],
+    ت:["تمساح","تيس","تنين"],
+    ث:["ثعلب","ثور","ثعبان"],
+    ج:["جمل","جرذ","جاموس","جرو","جراد","جربوع"],
+    ح:["حصان","حمار","حوت","حمامة","حرباء","حلزون"],
+    خ:["خروف","خفاش","خنزير","خلد"],
+    د:["دجاجة","دب","ديك","دودة","دلفين"],
+    ذ:["ذئب","ذبابة"],
+    ر:["ريم","رخم"],
+    ز:["زرافة","زنبور"],
+    س:["سلحفاة","سمكة","سنجاب","سرطان","سحلية"],
+    ش:["شبل","شمبانزي","شاة"],
+    ص:["صقر","صرصور","صيصان"],
+    ض:["ضفدع","ضب","ضبع"],
+    ط:["طاووس","طائر","طوقان"],
+    ظ:["ظبي","ظربان"],
+    ع:["عصفور","عنكبوت","عقرب","عنزة","عقاب"],
+    غ:["غزال","غراب","غوريلا"],
+    ف:["فيل","فراشة","فهد","فأر","فرس"],
+    ق:["قط","قرد","قنفذ","قرش","قندس","قمل"],
+    ك:["كلب","كنغر","كركدن"],
+    ل:["لقلق","لبؤة"],
+    م:["ماعز","مها","مهرة"],
+    ن:["نمر","نعامة","نحلة","نسر","ناقة"],
+    ه:["هدهد"],
+    و:["وطواط","وزغة"],
+    ي:["يمامة","يعسوب"]
+  },
+  plant:{
+    ا:["أرز","أثل","أقحوان"],
+    ب:["بصل","برتقال","بطيخ","بابونج","بلوط","باذنجان"],
+    ت:["تفاح","توت","تمر","تين"],
+    ث:["ثوم"],
+    ج:["جزر","جوز","جوافة"],
+    ح:["حنطة","حلبة","حمص"],
+    خ:["خس","خيار","خروب"],
+    د:["دوار الشمس","دراق"],
+    ذ:["ذرة"],
+    ر:["رمان","ريحان","رشاد"],
+    ز:["زيتون","زعتر","زنجبيل"],
+    س:["سبانخ","سمسم"],
+    ش:["شعير","شمام"],
+    ص:["صبار","صنوبر"],
+    ط:["طماطم","طلح"],
+    ع:["عدس","عنب","عرعر"],
+    غ:["غار"],
+    ف:["فراولة","فلفل","فول"],
+    ق:["قمح","قرنبيط","قرع"],
+    ك:["كرز","كمثرى","كزبرة","كرنب"],
+    ل:["ليمون","لوز","لوبيا"],
+    م:["موز","مشمش","مانجو"],
+    ن:["نعناع","نخيل","نارنج"],
+    ه:["هندباء","هليون"],
+    و:["ورد"],
+    ي:["يقطين","ياسمين"]
+  },
+  thing:{
+    ا:["أريكة","إبرة","أنبوب"],
+    ب:["باب","بيت","برميل","بساط"],
+    ت:["تلفاز","تلفون","ترمس"],
+    ث:["ثلاجة"],
+    ج:["جدار","جرس","جسر"],
+    ح:["حقيبة","حائط","حبل"],
+    خ:["خاتم","خزانة","خيمة"],
+    د:["دراجة","درج","دفتر"],
+    ذ:["ذهب"],
+    ر:["راديو","رف","ريشة"],
+    ز:["زجاجة","زر"],
+    س:["سيارة","سرير","ساعة","سكين"],
+    ش:["شباك","شمعة","شاحنة"],
+    ص:["صندوق","صحن","صابون"],
+    ض:["ضوء","ضمادة"],
+    ط:["طاولة","طائرة","طابعة"],
+    ظ:["ظرف"],
+    ع:["عربة","عصا"],
+    غ:["غرفة","غطاء","غسالة"],
+    ف:["فرشاة","فنجان","فأس"],
+    ق:["قلم","قفل","قارب","قبعة"],
+    ك:["كرسي","كوب","كتاب"],
+    ل:["لوح","لمبة","لعبة"],
+    م:["مفتاح","مكتب","مرآة","مقص","مطرقة"],
+    ن:["نافذة","نظارة","نقود"],
+    ه:["هاتف"],
+    و:["وسادة","وعاء"],
+    ي:["يخت"]
+  },
+  country:{
+    ا:["أمريكا","ألمانيا","إيطاليا","إسبانيا","الأردن"],
+    ب:["بريطانيا","بلجيكا","البحرين","البرازيل"],
+    ت:["تونس","تركيا","تايلاند","تشاد"],
+    ج:["الجزائر","جيبوتي","جامايكا"],
+    د:["الدنمارك"],
+    ر:["روسيا","رواندا"],
+    ز:["زامبيا","زيمبابوي"],
+    س:["السعودية","سوريا","سويسرا","السودان","سنغافورة","سلوفينيا"],
+    ص:["الصومال","الصين"],
+    ط:["طاجيكستان"],
+    ع:["عمان","العراق"],
+    غ:["غانا","غينيا"],
+    ف:["فرنسا","فنلندا","فلسطين"],
+    ق:["قطر","قبرص"],
+    ك:["الكويت","كندا","كوريا","كوبا","كولومبيا"],
+    ل:["لبنان","ليبيا","لاتفيا"],
+    م:["مصر","المغرب","ماليزيا","موريتانيا"],
+    ن:["النرويج","نيجيريا","نيوزيلندا","ناميبيا"],
+    ه:["الهند","هولندا","هنغاريا"],
+    ي:["اليابان","اليمن"]
+  }
+};
+
+/* ================== أدوات تطبيع النص ================== */
+function normalize(w){
+  if(!w) return "";
+  w = w.trim().replace(/[\u064B-\u0652\u0670\u0640]/g,""); // إزالة التشكيل والتطويل
+  w = w.replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+  w = w.replace(/\s+/g," ");
+  return w;
+}
+function coreForm(nw){ return (nw.startsWith("ال") && nw.length>2) ? nw.slice(2) : nw; }
+function startsWithLetter(word, letter){
+  const nw = normalize(word), nl = normalize(letter);
+  return nw.startsWith(nl) || coreForm(nw).startsWith(nl);
+}
+// بنك مطبّع للمطابقة السريعة
+const NORM_BANK = {};
+for(const cat in BANK){
+  NORM_BANK[cat] = {};
+  for(const L in BANK[cat]){
+    NORM_BANK[cat][L] = new Set(BANK[cat][L].map(w=>normalize(w)));
+  }
+}
+function bankHas(cat, letter, word){
+  const nw = normalize(word);
+  const set = NORM_BANK[cat] && NORM_BANK[cat][letter];
+  if(!set) return false;
+  return set.has(nw) || set.has(coreForm(nw));
+}
+// يرجّع مفاتيح كل التصنيفات اللي الكلمة دي موجودة فيها لنفس الحرف
+function categoriesContaining(letter, word){
+  return CATEGORIES.filter(c=>bankHas(c.key, letter, word)).map(c=>c.key);
+}
+
+/* ================== إعلانات المكافأة (Rewarded Ads) ================== */
+function showAdToast(msg){
+  let t = document.getElementById("ad-toast");
+  if(!t){
+    t = document.createElement("div");
+    t.id = "ad-toast";
+    t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:20px;font-size:.85rem;font-weight:700;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.25);max-width:90%;text-align:center;";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = "1";
+  clearTimeout(showAdToast._h);
+  showAdToast._h = setTimeout(()=>{ t.style.opacity = "0"; }, 2600);
+}
+// name: اسم مكان الإعلان (لتفرقته في تقارير AdSense) | onReward: يُنفَّذ فقط لو المستخدم شاف الإعلان كاملاً
+function requestRewardedAd(name, onReward){
+  if(typeof window.adBreak !== "function"){
+    showAdToast("⚠️ الإعلانات مش متاحة الآن — شغّل اللعبة من دومين مفعّل عليه AdSense.");
+    return;
+  }
+  window.adBreak({
+    type: "reward",
+    name: name,
+    beforeReward: function(showAdFn){ showAdToast("جاري تجهيز الإعلان..."); showAdFn(); },
+    adViewed: function(){ showAdToast("🎉 تم! خدت مكافأتك."); onReward(); },
+    adDismissed: function(){ showAdToast("اتقفل الإعلان بدري، مفيش مكافأة."); },
+    adBreakDone: function(){ /* اختياري: تتبّع/تصحيح */ }
+  });
+}
+
+/* ================== حالة اللعبة ================== */
+let state = {
+  screen: "setup",
+  players: ["اللاعب 1"],
+  totalRounds: 5,
+  timePerTurn: 45,
+  round: 1,
+  usedLetters: [],
+  currentLetter: "",
+  turnIndex: 0,
+  answers: [], // {player, cat, word, status: 'ok'|'no'|'review', accepted:null}
+  timerId: null,
+  timeLeft: 45,
+  scores: {}, // player -> total
+  history: [], // per round summary for footer/debug (not required to render)
+  reviewIndex: 0
+};
+
+function el(html){ const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstElementChild; }
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  app.appendChild(SCREENS[state.screen]());
+}
+
+/* ================== شاشة الإعداد ================== */
+function ScreenSetup(){
+  const wrap = el(`<div>
+    <h1 class="title">أتوبيس كومبليت</h1>
+    <div class="subtitle">إنسان • حيوان • نبات • جماد • بلاد</div>
+    <div class="card">
+      <h2>اللاعبون</h2>
+      <div id="players-list"></div>
+      <button class="btn btn-secondary" id="add-player">+ إضافة لاعب</button>
+    </div>
+    <div class="card">
+      <h2>إعدادات الجولة</h2>
+      <label>عدد الجولات</label>
+      <input type="number" id="rounds" min="1" max="15" value="${state.totalRounds}">
+      <label>ثواني الكتابة لكل لاعب في كل دور</label>
+      <input type="number" id="ttime" min="15" max="120" step="5" value="${state.timePerTurn}">
+    </div>
+    <button class="btn btn-primary" id="start-game">ابدأ اللعبة</button>
+    <div class="helpbox">
+      ملاحظة مهمة عن التصحيح: اللعبة تتحقق تلقائيًا من الكلمات الشائعة في قاعدة بياناتها.
+      أي كلمة صحيحة لكن غير موجودة في القاعدة تُعرض عليك في شاشة "مراجعة" ليقرر الحكم (أي لاعب) قبولها أو رفضها بنفسه، فلا تُرفض كلمة صحيحة ظلمًا.
+    </div>
+  </div>`);
+
+  function renderPlayers(){
+    const list = wrap.querySelector("#players-list");
+    list.innerHTML = "";
+    state.players.forEach((p,i)=>{
+      const row = el(`<div class="row">
+        <input type="text" value="${p}" data-i="${i}" class="pname">
+        ${state.players.length>1 ? `<button class="icon-btn" data-remove="${i}">✕</button>` : ""}
+      </div>`);
+      list.appendChild(row);
+    });
+  }
+  renderPlayers();
+
+  wrap.querySelector("#add-player").onclick = ()=>{
+    state.players.push("لاعب "+(state.players.length+1));
+    renderPlayers();
+  };
+  wrap.addEventListener("click", e=>{
+    if(e.target.dataset.remove !== undefined){
+      state.players.splice(Number(e.target.dataset.remove),1);
+      renderPlayers();
+    }
+  });
+  wrap.addEventListener("input", e=>{
+    if(e.target.classList.contains("pname")){
+      state.players[Number(e.target.dataset.i)] = e.target.value || "لاعب";
+    }
+  });
+  wrap.querySelector("#start-game").onclick = ()=>{
+    state.totalRounds = Number(wrap.querySelector("#rounds").value)||5;
+    state.timePerTurn = Number(wrap.querySelector("#ttime").value)||45;
+    state.players = state.players.map(p=>p.trim()||"لاعب");
+    state.scores = {}; state.players.forEach(p=>state.scores[p]=0);
+    state.round = 1; state.usedLetters=[];
+    startRound();
+  };
+  return wrap;
+}
+
+/* ================== منطق الجولة ================== */
+function startRound(){
+  let available = LETTERS.filter(l=>!state.usedLetters.includes(l));
+  if(available.length===0){ available = LETTERS; state.usedLetters=[]; }
+  state.currentLetter = available[Math.floor(Math.random()*available.length)];
+  state.usedLetters.push(state.currentLetter);
+  state.turnIndex = 0;
+  state.answers = [];
+  state.screen = "spin";
+  render();
+}
+
+function ScreenSpin(){
+  const wrap = el(`<div class="center">
+    <h1 class="title">جولة ${state.round} من ${state.totalRounds}</h1>
+    <div class="wheel-wrap">
+      <div class="wheel spinning" id="wheel">؟</div>
+    </div>
+    <div class="subtitle">جاري اختيار الحرف...</div>
+  </div>`);
+  setTimeout(()=>{
+    const wheel = wrap.querySelector("#wheel");
+    if(wheel){ wheel.classList.remove("spinning"); wheel.textContent = state.currentLetter; }
+  }, 1200);
+  setTimeout(()=>{
+    state.screen = "turn";
+    render();
+  }, 2000);
+  return wrap;
+}
+
+function ScreenTurn(){
+  const player = state.players[state.turnIndex];
+  state.timeLeft = state.timePerTurn;
+  const hintedCats = new Set();
+  const wrap = el(`<div>
+    <div class="turn-info">
+      <div class="who">دور: ${player}</div>
+      <div class="subtitle">الحرف: <b style="font-family:'Rakkas',serif; font-size:1.3rem;">${state.currentLetter}</b> — جولة ${state.round}/${state.totalRounds}</div>
+    </div>
+    <div class="timer" id="timer">${state.timeLeft} ث</div>
+    <div class="card">
+      ${CATEGORIES.map(c=>`
+        <label class="cat-label"><span>${c.label}</span><span class="cat-hint">يبدأ بـ ${state.currentLetter}</span></label>
+        <input type="text" id="in-${c.key}" placeholder="اكتب كلمة ${c.label}...">
+      `).join("")}
+    </div>
+    <button class="btn btn-gold" id="hint-btn">🎁 شاهد إعلان مقابل تلميح</button>
+    <button class="btn btn-primary" id="submit-turn">تسليم إجابات ${player}</button>
+    <div class="helpbox">مرّر الجهاز الآن، هذا دور <b>${player}</b> فقط. لا يجب أن يرى بقية اللاعبين إجاباته. (التلميح لا يُحتسب نقاطًا — فقط لمساعدتك تكمل)</div>
+  </div>`);
+
+  wrap.querySelector("#hint-btn").onclick = ()=>{
+    const emptyCats = CATEGORIES.filter(c=>{
+      const v = (wrap.querySelector("#in-"+c.key)?.value || "").trim();
+      return !v && !hintedCats.has(c.key);
+    });
+    if(emptyCats.length===0){ showAdToast("مفيش تصنيف فاضي محتاج تلميح دلوقتي."); return; }
+    requestRewardedAd("hint_"+player, ()=>{
+      const cat = emptyCats[Math.floor(Math.random()*emptyCats.length)];
+      const words = (BANK[cat.key] && BANK[cat.key][state.currentLetter]) || [];
+      if(words.length){
+        wrap.querySelector("#in-"+cat.key).value = words[Math.floor(Math.random()*words.length)];
+        hintedCats.add(cat.key);
+      } else {
+        showAdToast("معلش، مفيش تلميح جاهز للحرف ده في تصنيف "+cat.label+".");
+      }
+    });
+  };
+
+  function submit(){
+    clearInterval(state.timerId);
+    CATEGORIES.forEach(c=>{
+      const val = (wrap.querySelector("#in-"+c.key)?.value || "").trim();
+      let status = "no", note = "";
+      if(hintedCats.has(c.key)){
+        status = "no"; note = "تلميح مجاني — بدون نقاط";
+      } else if(val){
+        if(!startsWithLetter(val, state.currentLetter)) status = "no";
+        else if(bankHas(c.key, state.currentLetter, val)) status = "ok";
+        else{
+          const foundIn = categoriesContaining(state.currentLetter, val).filter(k=>k!==c.key);
+          if(foundIn.length>0){
+            status = "no";
+            const labels = foundIn.map(k=>CATEGORIES.find(cc=>cc.key===k).label).join(" / ");
+            note = "الكلمة تخص تصنيف: " + labels;
+          } else {
+            status = "review";
+          }
+        }
+      } else { status = "empty"; }
+      state.answers.push({player, cat:c.key, catLabel:c.label, word:val, status, accepted:null, note});
+    });
+    state.turnIndex++;
+    if(state.turnIndex < state.players.length){
+      state.screen = "turn";
+    } else {
+      state.reviewIndex = 0;
+      state.screen = "review";
+    }
+    render();
+  }
+
+  wrap.querySelector("#submit-turn").onclick = submit;
+
+  state.timerId = setInterval(()=>{
+    state.timeLeft--;
+    const t = wrap.querySelector("#timer");
+    if(t){
+      t.textContent = state.timeLeft+" ث";
+      t.classList.toggle("low", state.timeLeft<=10);
+    }
+    if(state.timeLeft<=0){ submit(); }
+  },1000);
+
+  return wrap;
+}
+
+/* ================== شاشة المراجعة اليدوية ================== */
+function ScreenReview(){
+  const toReview = state.answers.filter(a=>a.status==="review");
+  if(toReview.length===0){
+    state.screen = "results";
+    return ScreenResults();
+  }
+  const item = toReview[state.reviewIndex];
+  const wrap = el(`<div>
+    <h1 class="title">مراجعة الحكم</h1>
+    <div class="subtitle">كلمة غير موجودة في القاعدة — قرر أنت هل هي صحيحة؟</div>
+    <div class="card center">
+      <div style="font-size:.85rem;color:var(--red);font-weight:700;">${item.catLabel} — بحرف ${state.currentLetter}</div>
+      <div style="font-family:'Rakkas',serif;font-size:1.8rem;margin:10px 0;">${item.word}</div>
+      <div style="font-size:.85rem;color:#8a93a3;">لاعب: ${item.player}</div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-red" id="rej" style="flex:1;">رفض ✕</button>
+        <button class="btn btn-gold" id="acc" style="flex:1;">قبول ✓</button>
+      </div>
+    </div>
+    <div class="subtitle">${state.reviewIndex+1} / ${toReview.length}</div>
+  </div>`);
+  function next(accepted){
+    item.accepted = accepted;
+    item.status = accepted ? "ok" : "no";
+    state.reviewIndex++;
+    if(state.reviewIndex >= toReview.length){ state.screen = "results"; }
+    render();
+  }
+  wrap.querySelector("#acc").onclick = ()=>next(true);
+  wrap.querySelector("#rej").onclick = ()=>next(false);
+  return wrap;
+}
+
+/* ================== حساب النقاط وعرض النتائج ================== */
+function ScreenResults(){
+  // حساب: لكل تصنيف، الكلمات الصحيحة الفريدة = 10، المكررة الصحيحة = 5، غير ذلك = 0
+  const roundPoints = {}; state.players.forEach(p=>roundPoints[p]=0);
+  CATEGORIES.forEach(c=>{
+    const valid = state.answers.filter(a=>a.cat===c.key && a.status==="ok");
+    const counts = {};
+    valid.forEach(a=>{ const k=normalize(a.word); counts[k]=(counts[k]||0)+1; });
+    valid.forEach(a=>{
+      const k = normalize(a.word);
+      const pts = counts[k]>1 ? 5 : 10;
+      roundPoints[a.player] += pts;
+      a.points = pts;
+    });
+    state.answers.filter(a=>a.cat===c.key && a.status!=="ok").forEach(a=> a.points = 0);
+  });
+  // مكافأة إكمال كل التصنيفات
+  state.players.forEach(p=>{
+    const allFilled = CATEGORIES.every(c=> state.answers.find(a=>a.player===p && a.cat===c.key && a.status==="ok"));
+    if(allFilled){ roundPoints[p]+=5; }
+  });
+  state.players.forEach(p=> state.scores[p]+=roundPoints[p]);
+
+  const rowsHtml = CATEGORIES.map(c=>{
+    const rows = state.answers.filter(a=>a.cat===c.key).map(a=>{
+      const badge = a.status==="ok" ? `<span class="badge ok">صحيحة +${a.points}</span>`
+        : a.status==="empty" ? `<span class="badge no">فارغة</span>`
+        : a.note ? `<span class="badge no">غير صحيحة (${a.note})</span>`
+        : `<span class="badge no">غير صحيحة</span>`;
+      return `<tr><td class="word">${a.word||"—"}</td><td>${a.player}</td><td>${badge}</td></tr>`;
+    }).join("");
+    return `<div class="card"><h2>${c.label}</h2><table><thead><tr><th>الكلمة</th><th>اللاعب</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("");
+
+  const isLast = state.round >= state.totalRounds;
+  const wrap = el(`<div>
+    <h1 class="title">نتائج الجولة ${state.round}</h1>
+    <div class="card">
+      <h2>نقاط هذه الجولة</h2>
+      ${state.players.map(p=>`<div class="score-row"><span class="name">${p}</span><span class="pts">+${roundPoints[p]}</span></div>`).join("")}
+    </div>
+    ${rowsHtml}
+    <button class="btn btn-primary" id="next-btn">${isLast ? "عرض النتيجة النهائية 🏁" : "الجولة التالية"}</button>
+  </div>`);
+  wrap.querySelector("#next-btn").onclick = ()=>{
+    if(isLast){ state.screen = "final"; }
+    else { state.round++; startRound(); return; }
+    render();
+  };
+  return wrap;
+}
+
+/* ================== الشاشة النهائية ================== */
+function ScreenFinal(){
+  const ranked = [...state.players].sort((a,b)=>state.scores[b]-state.scores[a]);
+  const wrap = el(`<div>
+    <h1 class="title">النتيجة النهائية 🏆</h1>
+    <div class="card">
+      ${ranked.map((p,i)=>`<div class="score-row ${i===0?'rank1':''}"><span class="name">${p}</span><span class="pts">${state.scores[p]}</span></div>`).join("")}
+    </div>
+    <button class="btn btn-gold" id="bonus-round">🎁 شاهد إعلان واحصل على جولة إضافية</button>
+    <button class="btn btn-primary" id="restart">لعبة جديدة</button>
+  </div>`);
+  wrap.querySelector("#bonus-round").onclick = ()=>{
+    requestRewardedAd("bonus_round", ()=>{
+      state.totalRounds += 1;
+      state.round += 1;
+      startRound();
+    });
+  };
+  wrap.querySelector("#restart").onclick = ()=>{
+    state = {...state, screen:"setup", round:1, usedLetters:[], answers:[], scores:{}};
+    render();
+  };
+  return wrap;
+}
+
+const SCREENS = {
+  setup: ScreenSetup,
+  spin: ScreenSpin,
+  turn: ScreenTurn,
+  review: ScreenReview,
+  results: ScreenResults,
+  final: ScreenFinal
+};
+
+render();
+</script>
+</body>
+</html>
